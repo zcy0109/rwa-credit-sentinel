@@ -1,3 +1,5 @@
+import { CaseMonitor } from "./services/caseMonitor.js";
+import { monitorRoutes, type MonitorAccess } from "./monitorRoutes.js";
 import cors from "cors";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -82,6 +84,8 @@ const anchorRequestSchema = z.object({
 });
 
 export type AppDependencies = {
+  monitor?: CaseMonitor;
+  monitorAccess?: MonitorAccess;
   verifyFinalsState?: () => Promise<FinalsStateVerification>;
 };
 
@@ -100,6 +104,22 @@ export function createApp(dependencies: AppDependencies = {}) {
 
   app.use(cors());
   app.use(express.json({ limit: "6mb" }));
+
+  const monitor = dependencies.monitor ?? new CaseMonitor(process.env.SENTINEL_DB_PATH ?? (process.env.NODE_ENV === "test" ? ":memory:" : "data/sentinel.sqlite"));
+  app.locals.monitor = monitor;
+  app.use("/api/monitor", monitorRoutes(monitor, dependencies.monitorAccess ?? {
+    analystToken: process.env.SENTINEL_ANALYST_TOKEN,
+    reviewerToken: process.env.SENTINEL_REVIEW_TOKEN,
+    reviewerName: process.env.SENTINEL_REVIEWER_NAME
+  }));
+  // Legacy context switches are a simulation interface, never a real signing authority.
+  app.use(["/api/reports", "/api/execution/evaluate", "/api/execution/anchor"], (_req, res, next) => {
+    if (process.env.CASPER_MODE === "real") {
+      res.status(403).json({ error: "Legacy underwriting is simulation-only. Live signing through these routes is disabled." });
+      return;
+    }
+    next();
+  });
 
   app.get("/health", (_req, res) => {
     res.json({ ok: true, service: "rwa-credit-sentinel-api" });

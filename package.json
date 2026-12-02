@@ -26,7 +26,8 @@
     "casper:read:execution": "npm --workspace packages/casper run read:execution --",
     "lint": "npm-run-all --parallel lint:*",
     "lint:api": "npm --workspace apps/api run lint",
-    "lint:web": "npm --workspace apps/web run lint"
+    "lint:web": "npm --workspace apps/web run lint",
+    "desk": "node scripts/desk.mjs"
   },
   "workspaces": [
     "apps/*",

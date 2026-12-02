@@ -8,3 +8,6 @@ coverage
 *.log
 *.tsbuildinfo
 contracts/risk-registry/target/
+
+data/
+.runtime/
