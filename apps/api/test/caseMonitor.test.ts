@@ -62,16 +62,16 @@ describe("Evidence monitoring and review lifecycle", () => {
     const m = monitor();
     const c = ready(m);
     const documents = exampleDocuments(fixed);
-    documents[2]!.rows[0]!.amountMinor = 10_000_000;
+    documents[2]!.rows[0]!.amountMinor = 15_000_000;
     const updated = m.putDocuments(c.id, c.version, documents, "analyst");
     const finding = updated.assessment.findings.find(
-      (f) => f.code === "mismatch_amountMinor",
+      (f) => f.code === "delivery_overage",
     )!;
     expect(
       finding.references.map((r) => [r.documentId, r.row, r.field, r.value]),
     ).toEqual([
       ["invoice", 1, "amountMinor", "12500000"],
-      ["delivery", 1, "amountMinor", "10000000"],
+      ["delivery", 1, "amountMinor", "15000000"],
     ]);
     expect(() =>
       m.review(

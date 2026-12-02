@@ -1,4 +1,6 @@
-# Verification record — 2026-12-02
+# First-upgrade verification record — 2026-12-02
+
+For the subsequent 54-test file-import release, see [v2 validation](FILE_IMPORT_V2.md).
 
 ## Automated validation
 

@@ -1,3 +1,4 @@
+import ImportPanel, { InvoiceBalances } from "./ImportPanel";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ShieldCheck,
@@ -49,6 +50,9 @@ const tone = (c: MonitoredCase) =>
       : "amber";
 const fieldLabels: Record<string, string> = {
   invoiceNumber: "发票号",
+  recordId: "分笔凭证编号",
+  relatedRecordId: "原收款编号",
+  paidAmountMinor: "累计已收款（分）",
   seller: "卖方",
   buyer: "买方",
   currency: "币种",
@@ -66,6 +70,9 @@ const eventNames: Record<string, string> = {
   monitor_reassessment: "监测触发重新审核",
   review_approved: "审核通过",
   changes_requested: "要求补充材料",
+  source_received: "接收原文件并暂停旧审批",
+  source_dismissed: "审核员排除文件",
+  request_adjusted: "调整融资申请金额",
 };
 function download(value: unknown, name: string) {
   const url = URL.createObjectURL(
@@ -548,6 +555,7 @@ export default function MonitorApp() {
                   </div>
                 </div>
               )}
+              {(current.pendingImports?.length ?? 0) > 0 && <div className="invalidated"><AlertTriangle size={20}/><div><strong>有 {current.pendingImports!.length} 份原文件待核对，当前不能批准。</strong><button className="secondary" onClick={() => setTab("evidence")}>查看待核对材料</button></div></div>}
               <div className="case-summary">
                 <section>
                   <span>证据覆盖</span>
@@ -593,6 +601,7 @@ export default function MonitorApp() {
                   <p>仅记录本地审核结果，不转移资金</p>
                 </section>
               </div>
+              <InvoiceBalances key={current.id} record={current} token={token} editable={connected && role === "analyst"} onChanged={() => load(current.id)} />
               <div className="case-body">
                 <section className="evidence-pane">
                   <div className="desk-tabs">
@@ -682,6 +691,7 @@ export default function MonitorApp() {
                   )}
                   {tab === "evidence" && (
                     <div className="documents-pane">
+                      {connected && <ImportPanel key={current.id} record={current} token={token} role={role} onChanged={() => load(current.id)} />}
                       <div className="document-actions">
                         <button
                           className="secondary"
@@ -722,7 +732,7 @@ export default function MonitorApp() {
                       </div>
                       <p className="help">
                         支持结构化 JSON，金额使用最小货币单位（分）。相同文档 ID
-                        更新该材料；不同 ID 添加材料。当前不解析 PDF 或图片。
+                        更新该材料；不同 ID 添加材料。原文件可在上方导入；下方保留结构化 JSON 批量录入。
                       </p>
                       {current.documents.map((d) => (
                         <button

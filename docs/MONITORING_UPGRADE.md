@@ -1,4 +1,6 @@
-# Monitoring upgrade
+# Monitoring upgrade — original v1 design
+
+Superseded where applicable by [file-import and balance v2](FILE_IMPORT_V2.md). The sections below record the first upgrade; v2 now supports PDF/OCR/XLSX/CSV and split allocations.
 
 ## Architecture
 

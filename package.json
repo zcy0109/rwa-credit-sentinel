@@ -27,7 +27,8 @@
     "lint": "npm-run-all --parallel lint:*",
     "lint:api": "npm --workspace apps/api run lint",
     "lint:web": "npm --workspace apps/web run lint",
-    "desk": "node scripts/desk.mjs"
+    "desk": "node scripts/desk.mjs",
+    "setup:ocr": "node scripts/setup-ocr.mjs"
   },
   "workspaces": [
     "apps/*",
